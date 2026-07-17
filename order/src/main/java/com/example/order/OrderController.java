@@ -1,10 +1,14 @@
 package com.example.order;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -12,14 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/order")
 public class OrderController {
 
-    private static final Logger logger = LoggerFactory.getLogger(OrderController.class);
+    @Autowired
+    private OrderService orderService;
 
     @PostMapping()
-    public OrderDto createOrder() {
-        OrderDto orderDto = new OrderDto();
-        String id = UUID.randomUUID().toString();
-        orderDto.setId(id);
-        return orderDto;
+    public ResponseEntity<OrderDto> createOrder(@RequestHeader("X-Event-Id") String eventId) {
+        return orderService.createOrder(eventId);
     }
 
 }

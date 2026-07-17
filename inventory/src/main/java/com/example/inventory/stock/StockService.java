@@ -9,9 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.inventory.order.OrderRespDto;
 import com.example.inventory.order.OrderService;
+import com.example.inventory.outbox.OutboxService;
 
 @Service
 public class StockService {
@@ -22,8 +24,9 @@ public class StockService {
     private StockRepository stockRepository;
 
     @Autowired
-    private OrderService orderService;
+    private OutboxService outboxService;
 
+    @Transactional
     public Optional<Stock> reserve(StockReserveDto stockReserveDto) {
         Optional<Stock> existingStock = stockRepository.findByItemName(stockReserveDto.getItemName());
         if (existingStock.isEmpty()) {
@@ -33,21 +36,9 @@ public class StockService {
         Stock stock = existingStock.get();
         stock.setQty(stock.getQty() - stockReserveDto.getQty());
         stockRepository.save(stock);
-
-        // Inform the order service
-        createOrder();
+        outboxService.createOutbox("STOCK_RESERVED");
 
         return existingStock;
-    }
-
-    private void createOrder() {
-        CompletableFuture.runAsync(() -> {
-            OrderRespDto order = orderService.createOrder();
-            logger.info("orderService.createOrder(): {}", order);
-        }).exceptionally(ex -> {
-            logger.error("createOrder() failed: {}", ex.getMessage());
-            return null;
-        });
     }
 
 }

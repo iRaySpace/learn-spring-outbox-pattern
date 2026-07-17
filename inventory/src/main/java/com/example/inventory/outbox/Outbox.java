@@ -2,14 +2,18 @@ package com.example.inventory.outbox;
 
 import java.util.Date;
 
+import org.springframework.data.annotation.Id;
+
 import lombok.Data;
 
 @Data
-public class OutboxEvent {
-    private String eventId;
+public class Outbox {
+
+    @Id
+    private String id;
     private String eventType;
-    private String payload;
     private Date createdAt;
     private Date publishedAt;
     private int attempts;
+
 }
